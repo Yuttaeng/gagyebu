@@ -64,7 +64,7 @@ main{padding-top:max(18px,env(safe-area-inset-top))}
 
 var API=window.API_URL||"",KEYN="key-personal";
 function key(){return ls(KEYN)||""}
-function api(body,ok,fail){body.key=key();
+function api(body,ok,fail,n){n=n||0;var done=false,tm=setTimeout(function(){if(done)return;done=true;if(n<2&&body.action==="get")api(body,ok0,f0,n+1);else f0({message:"응답이 늦어요. 다시 시도해 주세요"})},15000);var ok0=ok,f0=fail;ok=function(d){if(done)return;done=true;clearTimeout(tm);ok0(d)};fail=function(e){if(done)return;done=true;clearTimeout(tm);f0(e)};body.key=key();
   fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
   .then(function(r){return r.json()}).then(function(j){if(j.ok)ok(j.data);else{if(/비밀번호/.test(j.error)){ls(KEYN,"");askKey()}fail({message:j.error})}})
   .catch(function(e){fail({message:"인터넷 연결을 확인해 주세요"})})}
