@@ -40,8 +40,10 @@ main{padding-top:max(18px,env(safe-area-inset-top))}
 .empty{color:var(--mute);font-size:14px;padding:10px 0;display:block}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 #mode{margin-top:8px}
+.sheet{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;margin-bottom:6px}
 </style></head><body><div id="gate"><h1>2인 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <h1>2인 가계부</h1>
+<a class="sheet" href="https://docs.google.com/spreadsheets/d/1CkTUZavp3z7h_O6awJDAJyN_RmGHXLpKXzPMTge0U3E/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a>
 <label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label>
 <section class="sum"><div><div class="lab" id="mlab">이번 달 지출</div><div class="big" id="mtot">–</div></div>
 <div class="side"><span id="slab">남은 예산</span><b id="left">–</b></div></section>
