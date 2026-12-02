@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2인 가계부</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd84a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>2인 가계부</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff6b6b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--ink:#101418;--mute:#5b6670;--line:#e3e7ea;--card:#f5f7f8;--yel:#ffd84a;--pink:#c2185b}
-@media (prefers-color-scheme:dark){:root{--bg:#101418;--ink:#eef1f4;--mute:#9aa5ae;--line:#2a3138;--card:#181e24;--pink:#ff7aa8}}
+:root.dark{--bg:#101418;--ink:#eef1f4;--mute:#9aa5ae;--line:#2a3138;--card:#181e24;--pink:#ff7aa8;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:520px;margin:0 auto;padding:18px 16px 48px}
@@ -38,6 +38,8 @@ li.np{grid-template-columns:minmax(0,1fr) auto}
 #gate{position:fixed;inset:0;background:var(--bg);display:none;place-content:center;gap:12px;padding:24px;z-index:9}#gate p{margin:0;color:var(--mute);font-size:14px}
 main{padding-top:max(18px,env(safe-area-inset-top))}
 .empty{color:var(--mute);font-size:14px;padding:10px 0;display:block}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+#mode{margin-top:8px}
 </style></head><body><div id="gate"><h1>2인 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <h1>2인 가계부</h1>
 <label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label>
@@ -55,6 +57,7 @@ main{padding-top:max(18px,env(safe-area-inset-top))}
 </form>
 <h2>최근 기록</h2><ul id="recent"><li class="empty">불러오는 중…</li></ul>
 <h2 id="blab">이번 달 항목별</h2><ul id="bars"></ul>
+<h2>테마</h2><div class="chips" id="thm"></div><div class="chips" id="mode"></div>
 </main>
 <script src="config.js"></script>
 <script>
@@ -132,5 +135,17 @@ $("f").addEventListener("submit",function(ev){ev.preventDefault();
     function(er){say("기록하지 못했어요: "+er.message,true);$("go").disabled=false})});
 $("pwgo").onclick=function(){var v=$("pw").value.trim();if(!v)return;ls(KEYN,v);load()};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+var THEMES=[["노랑","#ffd84a"],["분홍","#ffb3c8"],["빨강","#ff6b6b"],["하늘","#9fd3ff"],["민트","#8fe3c4"],["보라","#c9b6ff"]];
+var DEFT=MODE==="couple"?"#ff6b6b":"#ffb3c8";
+function chipsOf(id,list,cur,k){var el=$(id);el.innerHTML="";list.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed",t[1]===cur);
+ if(k==="theme"){var d=document.createElement("i");d.className="sw";d.style.background=t[1];b.appendChild(d)}
+ b.appendChild(document.createTextNode(t[0]));b.onclick=function(){ls(k+"-"+MODE,t[1]);applyTheme()};el.appendChild(b)})}
+function applyTheme(){var c=ls("theme-"+MODE)||DEFT,m=ls("dark-"+MODE)||"auto";
+ var dk=m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);
+ document.documentElement.style.setProperty("--yel",c);document.documentElement.classList.toggle("dark",dk);
+ var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dk?"#101418":c;
+ chipsOf("thm",THEMES,c,"theme");chipsOf("mode",[["자동","auto"],["밝게","light"],["어둡게","dark"]],m,"dark")}
+try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme)}catch(e){}
+applyTheme();
 load();
 </script></body></html>
