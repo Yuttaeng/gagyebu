@@ -41,9 +41,14 @@ main{padding-top:max(18px,env(safe-area-inset-top))}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 #mode{margin-top:8px}
 .sheet{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;margin-bottom:6px}
+button.sheet{width:100%;font:inherit;font-weight:700;font-size:15px}
+#sheetv{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#sheetv[hidden]{display:none}
+.svbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));background:var(--yel)}
+.svb{font:inherit;font-size:15px;font-weight:700;color:#101418;background:none;border:0;padding:0;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#svf{flex:1;border:0;width:100%;background:#fff}
 </style></head><body><div id="gate"><h1>유진 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <h1>유진 가계부</h1>
-<a class="sheet" href="https://docs.google.com/spreadsheets/d/19jW_xRsS8a_1EwLm10EPbNRajh3Y1zTTKb6tt8quQiY/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a>
+<button type="button" class="sheet" id="sv">구글 시트 보기</button>
 <label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label>
 <section class="sum"><div><div class="lab" id="mlab">이번 달 지출</div><div class="big" id="mtot">–</div></div>
 <div class="side"><span id="slab">남은 예산</span><b id="left">–</b></div></section>
@@ -61,6 +66,7 @@ main{padding-top:max(18px,env(safe-area-inset-top))}
 <h2 id="blab">이번 달 항목별</h2><ul id="bars"></ul>
 <h2>테마</h2><div class="chips" id="thm"></div><div class="chips" id="mode"></div>
 </main>
+<div id="sheetv" hidden><div class="svbar"><button type="button" id="svx" class="svb">← 닫기</button><a class="svb" href="https://docs.google.com/spreadsheets/d/19jW_xRsS8a_1EwLm10EPbNRajh3Y1zTTKb6tt8quQiY/edit" target="_blank" rel="noopener">시트 앱에서 열기 ↗</a></div><iframe id="svf" title="구글 시트"></iframe></div>
 <script src="config.js"></script>
 <script>
 
@@ -148,6 +154,11 @@ function applyTheme(){var c=ls("theme-"+MODE)||DEFT,m=ls("dark-"+MODE)||"auto";
  var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dk?"#101418":c;
  chipsOf("thm",THEMES,c,"theme");chipsOf("mode",[["자동","auto"],["밝게","light"],["어둡게","dark"]],m,"dark")}
 try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyTheme)}catch(e){}
+var SURL="https://docs.google.com/spreadsheets/d/19jW_xRsS8a_1EwLm10EPbNRajh3Y1zTTKb6tt8quQiY";
+function svClose(){$("sheetv").hidden=true;$("svf").src="about:blank"}
+$("sv").onclick=function(){$("svf").src=SURL+"/htmlview?rm=minimal&t="+Date.now();$("sheetv").hidden=false;try{history.pushState({sv:1},"")}catch(e){}};
+$("svx").onclick=function(){if(history.state&&history.state.sv)history.back();else svClose()};
+window.addEventListener("popstate",function(){if(!$("sheetv").hidden)svClose()});
 applyTheme();
 load();
 </script></body></html>
