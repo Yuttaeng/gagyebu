@@ -47,6 +47,8 @@ button.sheet{width:100%;font:inherit;font-weight:700;font-size:15px}
 .svb{font:inherit;font-size:15px;font-weight:700;color:#101418;background:none;border:0;padding:0;text-decoration:none;min-height:44px;display:flex;align-items:center}
 #svf{flex:1;border:0;width:100%;background:#fff}
 :root.dark #svf{filter:invert(.9) hue-rotate(180deg)}
+.mnav{display:flex;align-items:center;gap:8px;margin:26px 0 6px}.mnav h2{margin:0;flex:1;text-align:center}
+.mnav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700;line-height:1}.mnav button:disabled{opacity:.35}
 </style></head><body><div id="gate"><h1>유진 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <h1>유진 가계부</h1>
 <button type="button" class="sheet" id="sv">구글 시트 보기</button>
@@ -63,7 +65,7 @@ button.sheet{width:100%;font:inherit;font-weight:700;font-size:15px}
 <button class="go" id="go" type="submit">기록하기</button>
 <div class="msg" id="msg"></div>
 </form>
-<h2>최근 기록</h2><ul id="recent"><li class="empty">불러오는 중…</li></ul>
+<div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><h2 id="mtitle">기록</h2><button type="button" id="mnext" aria-label="다음 달">›</button></div><ul id="recent"><li class="empty">불러오는 중…</li></ul>
 <h2 id="blab">이번 달 항목별</h2><ul id="bars"></ul>
 <h2>테마</h2><div class="chips" id="thm"></div><div class="chips" id="mode"></div>
 </main>
@@ -103,7 +105,7 @@ function fillItems(){
       b.onclick=function(){payer=n;ls("payer",n);Array.prototype.forEach.call(pe.children,function(c){c.setAttribute("aria-pressed",c.textContent===n)})};pe.appendChild(b)})}
 }
 function render(){
-  var ex=$("excl").checked,ym=today().slice(0,7);
+  var ex=$("excl").checked,ym=SELM;
   var view=D.entries.filter(function(e){return !(ex&&HIDE.indexOf(groupOf(e.item))>=0)}).slice().sort(function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.row-a.row});
   var mon=view.filter(function(e){return e.date.indexOf(ym)===0});
   var tot=mon.reduce(function(s,e){return s+e.amt},0);
@@ -113,9 +115,9 @@ function render(){
   if(MODE==="couple"){D.budgets.forEach(function(b){if(!(ex&&HIDE.indexOf(b.group)>=0))bud+=b.amount});sp=tot}
   else{D.budgets.forEach(function(b){if(b.group==="개인")bud+=b.amount});sp=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&groupOf(e.item)==="개인"}).reduce(function(s,e){return s+e.amt},0)}
   $("left").textContent=bud?won(bud-sp):"–";
-  var ul=$("recent");ul.innerHTML="";
-  if(!view.length){var li=document.createElement("li");li.className="empty";li.textContent="아직 기록이 없어요.";ul.appendChild(li)}
-  view.slice(0,12).forEach(function(e){
+  var ul=$("recent");ul.innerHTML="";$("mtitle").textContent=ymLabel(ym)+" 기록 · "+mon.length+"건";$("mnext").disabled=ym>=today().slice(0,7);
+  if(!mon.length){var li=document.createElement("li");li.className="empty";li.textContent="이 달 기록이 없어요.";ul.appendChild(li)}
+  mon.forEach(function(e){
     var li=document.createElement("li");if(MODE!=="couple")li.className="np";
     if(MODE==="couple"){var c=document.createElement("input");c.type="checkbox";c.className="ck";c.checked=e.settled;c.title="정산 완료";
       c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();say(c.checked?"정산 완료로 표시했어요.":"정산 표시를 풀었어요.")},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};li.appendChild(c)}
@@ -160,6 +162,10 @@ function svClose(){$("sheetv").hidden=true;$("svf").src="about:blank"}
 $("sv").onclick=function(){$("svf").src=SURL+"/htmlview?rm=minimal&t="+Date.now();$("sheetv").hidden=false;try{history.pushState({sv:1},"")}catch(e){}};
 $("svx").onclick=function(){if(history.state&&history.state.sv)history.back();else svClose()};
 window.addEventListener("popstate",function(){if(!$("sheetv").hidden)svClose()});
+var SELM=today().slice(0,7);
+function ymLabel(ym){return ym.slice(2,4)+"년 "+Number(ym.slice(5))+"월"}
+function shiftM(d){var y=+SELM.slice(0,4),m=+SELM.slice(5)+d;if(m<1){m=12;y--}if(m>12){m=1;y++}SELM=y+"-"+String(m).padStart(2,"0");render()}
+$("mprev").onclick=function(){shiftM(-1)};$("mnext").onclick=function(){shiftM(1)};
 applyTheme();
 load();
 </script></body></html>
