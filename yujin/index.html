@@ -47,8 +47,9 @@ li.np{grid-template-columns:minmax(0,1fr) auto}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;flex:none}
 li .t{display:flex;align-items:center;gap:7px}
 .tag{display:inline-block;padding:3px 11px;border-radius:8px;font-size:13px;font-weight:700;color:#101418;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:none}
-.gt td.ic{position:relative;background:color-mix(in srgb,var(--ic,transparent) 14%,transparent)}.gt td.ic::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:0 3px 3px 0;background:var(--ic,transparent)}
-.gt td.ic select{padding-left:12px}
+.gt td.ic{padding:4px}
+.gt td.ic select{border-radius:7px;height:34px;min-height:34px;font-weight:700;padding:0 8px;font-size:13px}
+.gt td.ic select:focus{outline-offset:0}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 2px 0;font-size:12px;color:var(--mute);font-weight:600}
 .lgd span{display:flex;align-items:center}
 /* 표 입력 */
@@ -224,8 +225,8 @@ function gridRow(e){
   var tr=el("tr",e?"":"new"),f={};
   COLS.forEach(function(c){var td=el("td"),k=c[0],inp;
     if(k==="item"){td.className="ic";inp=el("select");if(!e){var o=el("option",null,"항목");o.value="";inp.appendChild(o)}itemOptions(inp);inp.value=e?e.item:"";
-      td.style.setProperty("--ic",inp.value?colorOf(inp.value):"transparent");
-      inp.addEventListener("change",function(){td.style.setProperty("--ic",inp.value?colorOf(inp.value):"transparent")})}
+      function paint(){if(inp.value){inp.style.background=colorOf(inp.value);inp.style.color="#101418"}else{inp.style.background="";inp.style.color=""}}paint();
+      inp.addEventListener("change",paint)}
     else if(k==="payer"){inp=el("select");D.names.forEach(function(n){var o=el("option",null,n);o.value=n;inp.appendChild(o)});inp.value=e?e.payer:(payer||D.names[0]||"")}
     else if(k==="settled"){inp=el("input");inp.type="checkbox";inp.checked=e?!!e.settled:false}
     else if(k==="x"){inp=el("button","x",e?"×":"");inp.type="button";if(!e)inp.disabled=true;
