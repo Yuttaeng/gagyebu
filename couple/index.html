@@ -139,6 +139,7 @@ function api(body,ok,fail,n){n=n||0;var done=false,ok0=ok,f0=fail,tm=setTimeout(
   .then(function(r){return r.json()}).then(function(j){if(j.ok)ok(j.data);else{if(/비밀번호/.test(j.error)){ls(KEYN,"");askKey()}fail({message:j.error})}})
   .catch(function(){fail({message:"인터넷 연결을 확인해 주세요"})})}
 var HIDE=MODE==="couple"?["주거"]:["고정비","공동생활비"];
+var EXB=["특수비"];
 $("exl").textContent=MODE==="couple"?"주거비 빼고 보기":"고정비·공동생활비 빼고 보기";
 $("excl").checked=ls("excl-"+MODE)==="1";
 $("excl").addEventListener("change",function(){ls("excl-"+MODE,$("excl").checked?"1":"0");render(true)});
@@ -174,7 +175,7 @@ function render(force){
   $("mlab").textContent=Number(ym.slice(5))+"월 지출"+(ex?" ("+$("exl").textContent.replace(" 빼고 보기","")+" 제외)":"");
   $("mtot").textContent=won(tot);
   var bud=0,sp=0;
-  if(MODE==="couple"){D.budgets.forEach(function(b){if(!(ex&&HIDE.indexOf(b.group)>=0))bud+=b.amount});sp=tot}
+  if(MODE==="couple"){D.budgets.forEach(function(b){if(!(ex&&HIDE.indexOf(b.group)>=0)&&EXB.indexOf(b.group)<0)bud+=b.amount});sp=mon.reduce(function(s,e){return EXB.indexOf(groupOf(e.item))<0?s+e.amt:s},0)}
   else{D.budgets.forEach(function(b){if(b.group==="개인")bud+=b.amount});sp=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&groupOf(e.item)==="개인"}).reduce(function(s,e){return s+e.amt},0)}
   $("left").textContent=bud?won(bud-sp):"–";
   $("mtitle").textContent=ymLabel(ym)+(PANE==="bars"?" 항목별":" 기록 · "+mon.length+"건");
