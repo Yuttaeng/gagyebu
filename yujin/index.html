@@ -14,6 +14,7 @@ h2{font-size:15px;font-weight:800;margin:28px 0 8px}
 .side{text-align:right;font-size:13px;font-weight:600}.side b{display:block;font-size:17px;white-space:nowrap}
 .tog{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;min-height:44px}
 .tog input{width:22px;height:22px;accent-color:var(--ink)}
+.togrow{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 form{margin-top:16px;display:grid;gap:12px}
 .f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
@@ -91,8 +92,7 @@ li .t{display:flex;align-items:center;gap:7px}
 .pbody{max-width:560px;margin:0 auto;padding:0 16px 40px}
 </style></head><body><div id="gate"><h1>유진 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <h1>유진 가계부</h1>
-<label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label>
-<label class="tog" id="exw2"><input type="checkbox" id="excl2"> <span>특수비 빼고 보기</span></label>
+<div class="togrow"><label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label><label class="tog" id="exw2"><input type="checkbox" id="excl2"> <span>특수비 빼고 보기</span></label></div>
 <section class="sum"><div><div class="lab" id="mlab">이번 달 지출</div><div class="big" id="mtot">–</div></div>
 <div class="side"><span id="slab">남은 예산</span><b id="left">–</b></div></section>
 <form id="f" autocomplete="off">
