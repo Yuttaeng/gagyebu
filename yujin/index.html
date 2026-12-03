@@ -26,8 +26,8 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card)
 .go:disabled{opacity:.5}
 .msg{min-height:22px;font-size:14px;font-weight:600}.err{color:var(--pink)}
 /* 탭 */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-top:12px}
-.tab{border:0;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:700;min-height:44px;border-radius:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--card);border-radius:14px;padding:4px;margin-top:12px}
+.tab{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;min-height:44px;border-radius:10px;padding:0 2px}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .mnav{display:flex;align-items:center;gap:8px;margin:12px 0 4px}.mnav h2{margin:0;flex:1;text-align:center}
 .mnav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:700;line-height:1}.mnav button:disabled{opacity:.35}
@@ -70,6 +70,17 @@ li .t{display:flex;align-items:center;gap:7px}
 .gt .x.arm{color:var(--pink);font-size:12px;font-weight:700}
 .gtot{display:flex;justify-content:space-between;font-weight:800;padding:10px 4px 0}
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .hd{text-align:center;font-size:12px;color:var(--mute);font-weight:700;padding:2px 0}
+.cal .cell{min-height:60px;border:1px solid var(--line);border-radius:9px;padding:4px 5px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cal .cell.empty{border:0}
+.cal .cell.has{background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.cal .cell.today{border-color:var(--ink);border-width:2px;padding:3px 4px}
+.cal .d{font-size:12px;font-weight:700;color:var(--mute)}
+.cal .cell.has .d{color:var(--ink)}
+.cal .amt2{font-size:11px;font-weight:800;line-height:1.15;color:var(--ink)}
+.cal .sun{color:#e5484d}.cal .sat{color:#4a7cff}
+.caltot{display:flex;justify-content:space-between;font-weight:800;padding:12px 4px 0}
 /* 테마 */
 .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .themes .chip{padding:8px 4px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
@@ -83,7 +94,7 @@ li .t{display:flex;align-items:center;gap:7px}
 #svf{flex:1;border:0;width:100%;background:#fff}
 :root.dark #svf{filter:invert(.9) hue-rotate(180deg)}
 #gate{position:fixed;inset:0;background:var(--bg);display:none;place-content:center;gap:12px;padding:24px;z-index:9}#gate p{margin:0;color:var(--mute);font-size:14px}
-.navs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.navs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
 .navc{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 8px;min-height:72px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .navc b{font-size:15px;font-weight:800}.navc span{font-size:12px;color:var(--mute);font-weight:600}
 .page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}.page[hidden]{display:none}
@@ -106,7 +117,7 @@ li .t{display:flex;align-items:center;gap:7px}
 <button class="go" id="go" type="submit">기록하기</button>
 <div class="msg" id="msg"></div>
 </form>
-<div class="navs"><button type="button" class="navc" data-open="list"><b>최근 기록</b><span id="nv-list">　</span></button><button type="button" class="navc" data-open="grid"><b>표로 입력</b><span>엑셀처럼</span></button><button type="button" class="navc" data-open="bars"><b>항목별</b><span>예산 대비</span></button></div>
+<div class="navs"><button type="button" class="navc" data-open="list"><b>최근 기록</b><span id="nv-list">　</span></button><button type="button" class="navc" data-open="grid"><b>표로 입력</b><span>엑셀처럼</span></button><button type="button" class="navc" data-open="bars"><b>항목별</b><span>예산 대비</span></button><button type="button" class="navc" data-open="cal"><b>달력</b><span>날짜별 지출</span></button></div>
 <h2>테마</h2><div class="chips themes" id="thm"></div><div class="chips" id="mode"></div>
 </main>
 <div class="page" id="recs" hidden><div class="pbar"><button type="button" id="rx" class="svb">← 뒤로</button><span class="ptt">기록 보기</span><span class="psp"></span></div><div class="pbody">
@@ -114,11 +125,13 @@ li .t{display:flex;align-items:center;gap:7px}
 <button type="button" class="tab" role="tab" data-p="list">최근 기록</button>
 <button type="button" class="tab" role="tab" data-p="grid">표로 입력</button>
 <button type="button" class="tab" role="tab" data-p="bars">항목별</button>
+<button type="button" class="tab" role="tab" data-p="cal">달력</button>
 </div>
 <div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><h2 id="mtitle">기록</h2><button type="button" id="mnext" aria-label="다음 달">›</button></div>
 <div class="pane" id="p-list"><ul id="recent"><li class="empty">불러오는 중…</li></ul></div>
 <div class="pane" id="p-grid" hidden><div class="gwrap" id="gwrap"></div><div class="gtot"><span>합계</span><span id="gsum">0원</span></div><p class="hint">칸을 눌러 바로 고치면 저장돼요. 맨 아래 빈 줄에 금액까지 넣으면 새로 기록돼요.</p></div>
 <div class="pane" id="p-bars" hidden><ul id="bars"></ul></div>
+<div class="pane" id="p-cal" hidden><div class="cal" id="cal"></div><div class="caltot"><span>이번 달 합계</span><span id="caltot">0원</span></div></div>
 <button type="button" class="sheet" id="sv">구글 시트 보기</button>
 </div></div>
 <div id="sheetv" hidden><div class="svbar"><button type="button" id="svx" class="svb">← 닫기</button><a class="svb" href="https://docs.google.com/spreadsheets/d/19jW_xRsS8a_1EwLm10EPbNRajh3Y1zTTKb6tt8quQiY/edit" target="_blank" rel="noopener">시트 앱에서 열기 ↗</a></div><iframe id="svf" title="구글 시트"></iframe></div>
@@ -170,7 +183,7 @@ function monthEntries(){var ex=$("excl").checked,ex2=$("excl2")&&$("excl2").chec
 /* 탭 */
 function setPane(p){PANE=p;ls("pane-"+MODE,p);
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.setAttribute("aria-selected",t.dataset.p===p)});
-  ["list","grid","bars"].forEach(function(k){$("p-"+k).hidden=k!==p});render(true)}
+  ["list","grid","bars","cal"].forEach(function(k){$("p-"+k).hidden=k!==p});render(true)}
 Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.onclick=function(){setPane(t.dataset.p)}});
 function render(force){
   var ex=$("excl").checked,ym=SELM,mon=monthEntries();
@@ -181,11 +194,12 @@ function render(force){
   if(MODE==="couple"){D.budgets.forEach(function(b){if(!(ex&&HIDE.indexOf(b.group)>=0)&&EXB.indexOf(b.group)<0)bud+=b.amount});sp=mon.reduce(function(s,e){return EXB.indexOf(groupOf(e.item))<0?s+e.amt:s},0)}
   else{D.budgets.forEach(function(b){if(b.group==="개인")bud+=b.amount});sp=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&groupOf(e.item)==="개인"}).reduce(function(s,e){return s+e.amt},0)}
   $("left").textContent=bud?won(bud-sp):"–";
-  $("mtitle").textContent=ymLabel(ym)+(PANE==="bars"?" 항목별":" 기록 · "+mon.length+"건");
+  $("mtitle").textContent=ymLabel(ym)+(PANE==="bars"?" 항목별":PANE==="cal"?" 달력":" 기록 · "+mon.length+"건");
   $("mnext").disabled=ym>=today().slice(0,7);var tm=today().slice(0,7),cn=D.entries.filter(function(e){return e.date.indexOf(tm)===0}).length;$("nv-list").textContent=LOADED?"이번 달 "+cn+"건":"　";
   if(PANE==="list")renderList(mon);
   else if(PANE==="grid"){var g=$("gwrap");if(!force&&g.contains(document.activeElement))gridDirty=true;else renderGrid(mon)}
-  else renderBars(mon);
+  else if(PANE==="bars")renderBars(mon);
+  else renderCal(mon);
 }
 function renderList(mon){
   var ul=$("recent");ul.innerHTML="";
@@ -209,6 +223,24 @@ function renderBars(mon){
     var tt=el("div","t");var tg=el("span","tag",b.item);tg.style.background=colorOf(b.item);tt.appendChild(tg);li.appendChild(tt);li.appendChild(el("div","m",won(s)+" / "+won(b.amount)));
     var bar=el("div","bar"),i=el("i");i.style.width=(b.amount?Math.min(100,s/b.amount*100):0)+"%";if(b.amount&&s>b.amount)i.className="over";else i.style.background=colorOf(b.item);bar.appendChild(i);
     li.appendChild(bar);bl.appendChild(li)});
+}
+function wonShort(n){if(n>=10000){var v=n/10000;return (v>=10?Math.round(v):Math.round(v*10)/10)+"만";}return Math.round(n/100)/10+"천";}
+function renderCal(mon){
+  var box=$("cal");box.innerHTML="";
+  var y=+SELM.slice(0,4),m=+SELM.slice(5),tdy=today();
+  var byday={};mon.forEach(function(e){var d=+e.date.slice(8,10);byday[d]=(byday[d]||0)+e.amt});
+  ["일","월","화","수","목","금","토"].forEach(function(w,i){box.appendChild(el("div","hd"+(i===0?" sun":i===6?" sat":""),w))});
+  var first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+  for(var i=0;i<first;i++)box.appendChild(el("div","cell empty"));
+  for(var dd=1;dd<=days;dd++){
+    var wd=new Date(y,m-1,dd).getDay(),cell=el("div","cell"+(byday[dd]?" has":""));
+    var ymd=y+"-"+String(m).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+    if(ymd===tdy)cell.className+=" today";
+    cell.appendChild(el("div","d"+(wd===0?" sun":wd===6?" sat":""),dd));
+    if(byday[dd]){var a=el("div","amt2",wonShort(byday[dd]));a.title=won(byday[dd]);cell.appendChild(a)}
+    box.appendChild(cell);
+  }
+  $("caltot").textContent=won(mon.reduce(function(s,e){return s+e.amt},0));
 }
 /* 표로 입력 */
 var COLS=MODE==="couple"?[["date","날짜",128],["item","항목",132],["what","내용",120],["amt","금액",100],["payer","결제자",76],["settled","정산",50],["memo","메모",110],["x","",38]]
