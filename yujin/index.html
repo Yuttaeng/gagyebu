@@ -125,9 +125,12 @@ li .t{display:flex;align-items:center;gap:7px}
 #svf{flex:1;border:0;width:100%;background:#fff}
 :root.dark #svf{filter:invert(.9) hue-rotate(180deg)}
 #gate{position:fixed;inset:0;background:var(--bg);display:none;place-content:center;gap:12px;padding:24px;z-index:9}#gate p{margin:0;color:var(--mute);font-size:14px}
-.navs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
-.navc{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 8px;min-height:72px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.navc b{font-size:15px;font-weight:800}.navc span{font-size:12px;color:var(--mute);font-weight:600}
+.navs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:22px}
+.navc{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 5px;min-height:60px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.navc b{font-size:14px;font-weight:800}.navc span{font-size:11px;color:var(--mute);font-weight:600}
+.payrow{display:flex;align-items:flex-end;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.payrow #payw{flex:1;min-width:150px}
+.payrow #setw{flex:none}
 .page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}.page[hidden]{display:none}
 .pbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
 .ptt{flex:1;text-align:center;font-weight:800;font-size:16px}.psp{width:64px}
@@ -143,14 +146,13 @@ li .t{display:flex;align-items:center;gap:7px}
 <label class="f">항목<select id="item"></select></label>
 <label class="f">내용<input id="what"></label>
 <label class="f">날짜<input id="date" type="date"></label>
-<div class="f" id="payw">결제자<div class="chips" id="payers"></div></div>
-<label class="tog" id="setw"><input type="checkbox" id="fsettle"> <span>정산 완료로 기록</span></label>
+<div class="payrow" id="payrow"><div class="f" id="payw">결제자<div class="chips" id="payers"></div></div><label class="tog" id="setw"><input type="checkbox" id="fsettle"> <span>정산 완료로 기록</span></label></div>
 <label class="f">메모 (선택)<input id="memo"></label>
 <button class="go" id="go" type="submit">기록하기</button>
 <div class="msg" id="msg"></div>
 </form>
-<div class="navs"><button type="button" class="navc" data-open="list"><b>최근 기록</b><span id="nv-list">　</span></button><button type="button" class="navc" data-open="grid"><b>표로 입력</b><span>엑셀처럼</span></button><button type="button" class="navc" data-open="bars"><b>항목별</b><span>예산 대비</span></button></div>
 <section class="calsec"><div class="mnav"><button type="button" id="cprev" aria-label="이전 달">‹</button><h2 id="ctitle">달력</h2><button type="button" id="cnext" aria-label="다음 달">›</button></div><div class="cal" id="cal"></div><div class="caltot"><span>이번 달 합계</span><span id="caltot">0원</span></div></section>
+<div class="navs"><button type="button" class="navc" data-open="list"><b>최근 기록</b><span id="nv-list">　</span></button><button type="button" class="navc" data-open="grid"><b>표로 입력</b><span>엑셀처럼</span></button><button type="button" class="navc" data-open="bars"><b>항목별</b><span>예산 대비</span></button></div>
 </main>
 <div class="page" id="recs" hidden><div class="pbar"><button type="button" id="rx" class="svb">← 뒤로</button><span class="ptt">기록 보기</span><span class="psp"></span></div><div class="pbody">
 <div class="togrow" id="togrow2"><label class="tog"><input type="checkbox" id="excl_p"> <span id="exl_p"></span></label><label class="tog" id="exw2p"><input type="checkbox" id="excl2_p"> <span>특수비 빼고 보기</span></label></div>
@@ -195,7 +197,7 @@ if(MODE==="couple"){$("excl2").checked=ls("excl2-"+MODE)==="1";$("excl2").addEve
 $("exl_p").textContent=$("exl").textContent;
 $("excl_p").addEventListener("change",function(){$("excl").checked=$("excl_p").checked;ls("excl-"+MODE,$("excl").checked?"1":"0");render(true)});
 if(MODE==="couple"){$("excl2_p").addEventListener("change",function(){$("excl2").checked=$("excl2_p").checked;ls("excl2-"+MODE,$("excl2").checked?"1":"0");render(true)})}else{$("exw2p").style.display="none"}
-if(MODE!=="couple"){$("payw").style.display="none";$("setw").style.display="none";$("exw2").style.display="none";$("unset").style.display="none";$("slab").textContent="개인 예산 남음"}
+if(MODE!=="couple"){$("payrow").style.display="none";$("exw2").style.display="none";$("unset").style.display="none";$("slab").textContent="개인 예산 남음"}
 $("date").value=today();
 function fmtAmt(e){var n=e.target.value.replace(/[^0-9]/g,"");e.target.value=n?Number(n).toLocaleString("ko-KR"):""}
 $("amt").addEventListener("input",fmtAmt);
