@@ -85,14 +85,17 @@ li .t{display:flex;align-items:center;gap:7px}
 .cal .sun{color:#e5484d}.cal .sat{color:#4a7cff}
 .cal .cell.has{cursor:pointer}
 .cal .cell.has:active{opacity:.7}
-.dayov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.dayov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .dayov[hidden]{display:none}
-.daybox{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;max-height:80vh;display:flex;flex-direction:column;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+.daybox{background:var(--bg);width:100%;max-width:460px;border-radius:18px;max-height:80vh;display:flex;flex-direction:column;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .daybox h3{margin:2px 0 12px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
 .daybox h3 button{border:0;background:none;color:var(--mute);font:inherit;font-size:22px;line-height:1;padding:0 4px}
 .daybox .dl{list-style:none;margin:0;padding:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
-.daybox .dl li{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.daybox .dl .dw{color:var(--mute);font-size:14px;flex:1;min-width:0}
+.daybox .dl li{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;padding:0;border:0}
+.daybox .dl .dw{color:var(--mute);font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daybox .dl .ck{flex:none}
+.daybox .dl .del{flex:none;min-height:0}
+.daybox .dl .dm{margin-left:0}
 .daybox .dl .dm{font-weight:800;margin-left:auto}
 .daybox .dtot{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-weight:800}
 .caltot{display:flex;justify-content:space-between;font-weight:800;padding:12px 4px 0}
@@ -265,15 +268,25 @@ function renderCal(mon){
   }
   $("caltot").textContent=won(mon.reduce(function(s,e){return s+e.amt},0));
 }
+var DAYSEL=null;
 function openDay(ymd){
+  DAYSEL=ymd;
   var ds=monthEntries().filter(function(e){return e.date===ymd}).sort(function(a,b){return a.row-b.row});
   var p=ymd.split("-"),w=["일","월","화","수","목","금","토"][new Date(+p[0],+p[1]-1,+p[2]).getDay()];
   $("dayt").textContent=+p[1]+"월 "+(+p[2])+"일 ("+w+")";
   var ul=$("dayl");ul.innerHTML="";
   if(!ds.length)ul.appendChild(el("li","dw","기록이 없어요."));
-  ds.forEach(function(e){var li=el("li");var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);li.appendChild(tg);
-    var w=[e.what,MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");li.appendChild(el("span","dw",w));
-    li.appendChild(el("span","dm",won(e.amt)));ul.appendChild(li)});
+  ds.forEach(function(e){
+    var li=el("li");
+    if(MODE==="couple"){var c=el("input","ck");c.type="checkbox";c.checked=e.settled;c.title="정산 완료";
+      c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();if(DAYSEL)openDay(DAYSEL)},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};li.appendChild(c)}
+    var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);li.appendChild(tg);
+    var wt=[e.what,MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");li.appendChild(el("span","dw",wt));
+    li.appendChild(el("span","dm",won(e.amt)));
+    var d=el("button","del","삭제");d.type="button";
+    d.onclick=function(){if(!d.classList.contains("arm")){d.classList.add("arm");d.textContent="한 번 더";setTimeout(function(){d.classList.remove("arm");d.textContent="삭제"},3000);return}
+      d.disabled=true;api({action:"delete",row:e.row,amt:e.amt},function(x){D=x;render();if(DAYSEL)openDay(DAYSEL)},function(er){d.disabled=false;say("삭제하지 못했어요: "+er.message,true)})};li.appendChild(d);
+    ul.appendChild(li)});
   $("daysum").textContent=won(ds.reduce(function(s,e){return s+e.amt},0));
   $("dayov").hidden=false;
 }
