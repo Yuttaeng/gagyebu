@@ -21,6 +21,7 @@ h1{font-size:20px;font-weight:800;margin:0}
 .setbox h3 button{border:0;background:none;color:var(--mute);font:inherit;font-size:22px;line-height:1;padding:0 4px}
 .setbox h4{margin:16px 0 8px;font-size:13px;color:var(--mute);font-weight:700}
 .setbox h4:first-of-type{margin-top:4px}
+.pushst{font-size:13px;color:var(--mute);margin:2px 0 9px;line-height:1.4}
 h2{font-size:15px;font-weight:800;margin:28px 0 8px}
 .sum{background:var(--yel);color:#101418;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end}
 .lab{font-size:13px;font-weight:600;opacity:.75}.big{font-size:34px;font-weight:800;line-height:1.05;white-space:nowrap}
@@ -169,7 +170,7 @@ li .t{display:flex;align-items:center;gap:7px}
 <button type="button" class="sheet" id="sv">구글 시트 보기</button>
 </div></div>
 <div id="sheetv" hidden><div class="svbar"><button type="button" id="svx" class="svb">← 닫기</button><a class="svb" href="https://docs.google.com/spreadsheets/d/1CkTUZavp3z7h_O6awJDAJyN_RmGHXLpKXzPMTge0U3E/edit" target="_blank" rel="noopener">시트 앱에서 열기 ↗</a></div><iframe id="svf" title="구글 시트"></iframe></div>
-<div class="setov" id="setov" hidden><div class="setbox"><h3><span>설정</span><button type="button" id="setx" aria-label="닫기">×</button></h3><h4>테마 색상</h4><div class="chips themes" id="thm"></div><h4>화면 모드</h4><div class="chips" id="mode"></div></div></div>
+<div class="setov" id="setov" hidden><div class="setbox"><h3><span>설정</span><button type="button" id="setx" aria-label="닫기">×</button></h3><h4>테마 색상</h4><div class="chips themes" id="thm"></div><h4>화면 모드</h4><div class="chips" id="mode"></div><div id="pushsec"></div></div></div>
 <div class="dayov" id="dayov" hidden><div class="daybox"><h3><span id="dayt"></span><button type="button" id="dayx" aria-label="닫기">×</button></h3><ul class="dl" id="dayl"></ul><div class="dtot"><span>합계</span><span id="daysum">0원</span></div></div></div>
 <script src="config.js"></script>
 <script>
@@ -364,7 +365,7 @@ $("pwgo").onclick=function(){var v=$("pw").value.trim();if(!v)return;ls(KEYN,v);
 function shiftM(d){var y=+SELM.slice(0,4),m=+SELM.slice(5)+d;if(m<1){m=12;y--}if(m>12){m=1;y++}SELM=y+"-"+String(m).padStart(2,"0");render(true)}
 $("mprev").onclick=function(){shiftM(-1)};$("mnext").onclick=function(){shiftM(1)};
 $("cprev").onclick=function(){shiftM(-1)};$("cnext").onclick=function(){shiftM(1)};
-$("gear").onclick=function(){$("setov").hidden=false};
+$("gear").onclick=function(){$("setov").hidden=false;if(MODE==="couple")pushUI()};
 $("setx").onclick=function(){$("setov").hidden=true};
 $("setov").onclick=function(e){if(e.target===$("setov"))$("setov").hidden=true};
 /* 테마 */
@@ -391,5 +392,41 @@ Array.prototype.forEach.call(document.querySelectorAll(".navc"),function(b){b.on
 $("rx").onclick=function(){if(history.state&&history.state.pg)history.back();else closePage()};
 window.addEventListener("popstate",function(){if(!$("sheetv").hidden)svClose();else if(!$("recs").hidden)closePage()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+
+/* 푸시 알림 (couple 전용) */
+var FBCFG={apiKey:"AIzaSyAUGvt4iNcnWPJ4dfwWCTRBWraZ7V6MER8",authDomain:"gagyebu-eaf94.firebaseapp.com",projectId:"gagyebu-eaf94",messagingSenderId:"1006560039380",appId:"1:1006560039380:web:4a6bcb5d505fc7875a4641"};
+var VAPID="BFumT1OYWRte7FUqYyyKRjbIfLbqEZqqFrJN2UKJ9qjTkXjeWVcSvNf0zY21BM_LNNzzE_6UvViY_jStGldR0D4";
+var fbMsg=null;
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("스크립트 로드 실패"))};document.head.appendChild(s)})}
+function initFB(){ if(fbMsg)return Promise.resolve(fbMsg);
+  return loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js")
+    .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js")})
+    .then(function(){firebase.initializeApp(FBCFG);fbMsg=firebase.messaging();
+      try{fbMsg.onMessage(function(p){var t=(p.notification&&p.notification.body)||"새 기록";say(t)})}catch(e){}
+      return fbMsg})}
+function pushUI(){
+  var box=$("pushsec"); if(!box) return; box.innerHTML="";
+  box.appendChild(el("h4",null,"푸시 알림"));
+  var who=ls("pushwho-"+MODE);
+  var st=el("div","pushst"); st.textContent = who ? (who+"으로 알림 켜짐 · 상대가 기록하면 울려요") : "이 폰은 누구인가요? 누르면 알림이 켜져요.";
+  box.appendChild(st);
+  var row=el("div","chips");
+  (D.names.length?D.names:["유진","선욱"]).forEach(function(n){var b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",n===who);
+    b.onclick=function(){enablePush(n,st,row)}; row.appendChild(b)});
+  box.appendChild(row);
+}
+function enablePush(n,st,row){
+  if(!("Notification" in window)||!("serviceWorker" in navigator)){st.textContent="이 기기는 웹 알림을 지원하지 않아요.";return}
+  st.textContent="알림 권한 요청 중…";
+  Notification.requestPermission().then(function(perm){
+    if(perm!=="granted"){st.textContent="알림이 꺼져 있어요. 브라우저/폰 설정에서 이 사이트 알림을 허용해 주세요.";return}
+    return initFB().then(function(m){
+      return navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./fcm/"}).then(function(reg){
+        return m.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})})})
+      .then(function(token){ if(!token){st.textContent="토큰을 받지 못했어요. 다시 눌러 주세요.";return}
+        api({action:"regtoken",who:n,token:token},function(){ls("pushwho-"+MODE,n);st.textContent=n+"으로 알림 켜짐 · 상대가 기록하면 울려요";Array.prototype.forEach.call(row.children,function(c){c.setAttribute("aria-pressed",c.textContent===n)});say("알림을 켰어요.")},function(er){st.textContent="등록 실패: "+(er&&er.message||er)})})
+  }).catch(function(e){st.textContent="알림 설정 실패: "+(e&&e.message||e)})
+}
+
 applyTheme();setPane(PANE);load();
 </script></body></html>
