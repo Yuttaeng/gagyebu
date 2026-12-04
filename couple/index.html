@@ -184,6 +184,7 @@ li .t{display:flex;align-items:center;gap:7px}
 #cfov .setbox h3{border-bottom:0;padding-bottom:4px}
 #cfov #cfm{margin-top:6px;font-size:14px}
 .unset{cursor:pointer}.unset:active{opacity:.7}
+.swli .swdel{visibility:hidden}.swli.swon .swdel{visibility:visible}
 </style></head><body><div id="gate"><h1>2인 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <div class="hdr"><h1>2인 가계부</h1><button type="button" id="gear" class="gear" aria-label="설정">⚙</button></div>
 <div class="togrow"><label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label><label class="tog" id="exw2"><input type="checkbox" id="excl2"> <span>특수비 빼고 보기</span></label></div>
@@ -309,7 +310,7 @@ function renderList(mon){
   if(v.length&&ls("swhint")!=="1"){var h=el("li","empty swhint","← 기록을 왼쪽으로 밀면 삭제할 수 있어요");ul.insertBefore(h,ul.firstChild);ls("swhint","1")}
 }
 var SWOPEN=null,SWW=84;
-function swClose(inr){if(!inr)return;inr.style.transform="";inr._open=false;if(SWOPEN===inr)SWOPEN=null}
+function swClose(inr){if(!inr)return;inr.style.transform="";inr._open=false;if(SWOPEN===inr)SWOPEN=null;setTimeout(function(){if(!inr._open&&inr.parentNode)inr.parentNode.classList.remove("swon")},240)}
 function swipeable(inr){
   var x0=0,y0=0,dx=0,drag=false,lock=null,pid=null;
   inr.addEventListener("pointerdown",function(e){if(e.target.closest("input,button"))return;
@@ -317,7 +318,7 @@ function swipeable(inr){
     x0=e.clientX;y0=e.clientY;dx=inr._open?-SWW:0;drag=true;lock=null;pid=e.pointerId});
   inr.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==pid)return;
     var mx=e.clientX-x0,my=e.clientY-y0;
-    if(lock===null){if(Math.abs(mx)<7&&Math.abs(my)<7)return;lock=Math.abs(mx)>Math.abs(my)?"h":"v";if(lock==="h"){inr.style.transition="none";try{inr.setPointerCapture(pid)}catch(_){}}}
+    if(lock===null){if(Math.abs(mx)<7&&Math.abs(my)<7)return;lock=Math.abs(mx)>Math.abs(my)?"h":"v";if(lock==="h"){inr.style.transition="none";inr.parentNode.classList.add("swon");try{inr.setPointerCapture(pid)}catch(_){}}}
     if(lock!=="h")return;e.preventDefault();
     dx=Math.min(0,Math.max(-SWW-36,(inr._open?-SWW:0)+mx));inr.style.transform="translateX("+dx+"px)"});
   function end(e){if(!drag)return;drag=false;inr.style.transition="";
