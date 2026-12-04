@@ -15,6 +15,9 @@ h2{font-size:15px;font-weight:800;margin:28px 0 8px}
 .tog{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;min-height:44px}
 .tog input{width:22px;height:22px;accent-color:var(--ink)}
 .togrow{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.unset{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.unset .n{color:var(--pink)}
+.pbody .togrow{margin-bottom:4px}
 form{margin-top:16px;display:grid;gap:12px}
 .f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
@@ -106,6 +109,7 @@ li .t{display:flex;align-items:center;gap:7px}
 <div class="togrow"><label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label><label class="tog" id="exw2"><input type="checkbox" id="excl2"> <span>특수비 빼고 보기</span></label></div>
 <section class="sum"><div><div class="lab" id="mlab">이번 달 지출</div><div class="big" id="mtot">–</div></div>
 <div class="side"><span id="slab">남은 예산</span><b id="left">–</b></div></section>
+<div class="unset" id="unset" hidden></div>
 <form id="f" autocomplete="off">
 <label class="f">금액<input id="amt" class="amt" inputmode="numeric" placeholder="0원"></label>
 <label class="f">항목<select id="item"></select></label>
@@ -121,6 +125,7 @@ li .t{display:flex;align-items:center;gap:7px}
 <h2>테마</h2><div class="chips themes" id="thm"></div><div class="chips" id="mode"></div>
 </main>
 <div class="page" id="recs" hidden><div class="pbar"><button type="button" id="rx" class="svb">← 뒤로</button><span class="ptt">기록 보기</span><span class="psp"></span></div><div class="pbody">
+<div class="togrow" id="togrow2"><label class="tog"><input type="checkbox" id="excl_p"> <span id="exl_p"></span></label><label class="tog" id="exw2p"><input type="checkbox" id="excl2_p"> <span>특수비 빼고 보기</span></label></div>
 <div class="tabs" role="tablist">
 <button type="button" class="tab" role="tab" data-p="list">최근 기록</button>
 <button type="button" class="tab" role="tab" data-p="grid">표로 입력</button>
@@ -159,7 +164,10 @@ $("exl").textContent=MODE==="couple"?"주거비 빼고 보기":"고정비·공�
 $("excl").checked=ls("excl-"+MODE)==="1";
 $("excl").addEventListener("change",function(){ls("excl-"+MODE,$("excl").checked?"1":"0");render(true)});
 if(MODE==="couple"){$("excl2").checked=ls("excl2-"+MODE)==="1";$("excl2").addEventListener("change",function(){ls("excl2-"+MODE,$("excl2").checked?"1":"0");render(true)})}
-if(MODE!=="couple"){$("payw").style.display="none";$("setw").style.display="none";$("exw2").style.display="none";$("slab").textContent="개인 예산 남음"}
+$("exl_p").textContent=$("exl").textContent;
+$("excl_p").addEventListener("change",function(){$("excl").checked=$("excl_p").checked;ls("excl-"+MODE,$("excl").checked?"1":"0");render(true)});
+if(MODE==="couple"){$("excl2_p").addEventListener("change",function(){$("excl2").checked=$("excl2_p").checked;ls("excl2-"+MODE,$("excl2").checked?"1":"0");render(true)})}else{$("exw2p").style.display="none"}
+if(MODE!=="couple"){$("payw").style.display="none";$("setw").style.display="none";$("exw2").style.display="none";$("unset").style.display="none";$("slab").textContent="개인 예산 남음"}
 $("date").value=today();
 function fmtAmt(e){var n=e.target.value.replace(/[^0-9]/g,"");e.target.value=n?Number(n).toLocaleString("ko-KR"):""}
 $("amt").addEventListener("input",fmtAmt);
@@ -196,6 +204,8 @@ function render(force){
   $("left").textContent=bud?won(bud-sp):"–";
   $("mtitle").textContent=ymLabel(ym)+(PANE==="bars"?" 항목별":PANE==="cal"?" 달력":" 기록 · "+mon.length+"건");
   $("mnext").disabled=ym>=today().slice(0,7);var tm=today().slice(0,7),cn=D.entries.filter(function(e){return e.date.indexOf(tm)===0}).length;$("nv-list").textContent=LOADED?"이번 달 "+cn+"건":"　";
+  $("excl_p").checked=$("excl").checked;if($("excl2_p"))$("excl2_p").checked=$("excl2").checked;
+  if(MODE==="couple"){var um=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&!e.settled}),us=um.reduce(function(s,e){return s+e.amt},0);$("unset").innerHTML="";$("unset").appendChild(el("span",null,Number(ym.slice(5))+"월 미정산"));$("unset").appendChild(el("span","n",um.length?um.length+"건 · "+won(us):"없음"));$("unset").hidden=false;}
   if(PANE==="list")renderList(mon);
   else if(PANE==="grid"){var g=$("gwrap");if(!force&&g.contains(document.activeElement))gridDirty=true;else renderGrid(mon)}
   else if(PANE==="bars")renderBars(mon);
