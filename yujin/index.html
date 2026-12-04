@@ -119,6 +119,14 @@ li .t{display:flex;align-items:center;gap:7px}
 .daybox .dl .del{flex:none;min-height:0}
 .daybox .dl .dm{margin-left:0}
 .daybox .dl .dm{font-weight:800;margin-left:auto}
+.daybox .dl li.swli{display:block;position:relative;overflow:hidden;padding:0;border:0;border-radius:10px}
+.daybox .swin{display:flex;align-items:flex-start;gap:9px;padding:5px 2px;background:var(--bg);position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.daybox .swdel{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;border-radius:10px;background:#e5484d;color:#fff;font:inherit;font-size:15px;font-weight:800}
+.daybox .ddate{font-size:13px;font-weight:800;color:var(--ink)}
+#cfov{z-index:40}
+#bars li.btot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+#bars li.btot .t{font-size:15px}#bars li.btot .s{grid-column:1/-1;margin-top:2px}
+#bars li.bitem{cursor:pointer}#bars li.bitem:active{opacity:.6}
 .daybox .dtot{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-weight:800}
 .caltot{display:flex;justify-content:space-between;font-weight:800;padding:12px 4px 0}
 /* 테마 */
@@ -294,11 +302,17 @@ function askConfirm(msg,yes,no){$("cfm").textContent=msg;$("cfov").hidden=false;
 function renderBars(mon){
   var ex=$("excl").checked,ex2=$("excl2")&&$("excl2").checked,bl=$("bars");bl.innerHTML="";
   var spent={};mon.forEach(function(e){spent[e.item]=(spent[e.item]||0)+e.amt});
-  D.budgets.filter(function(b){return !(ex&&HIDE.indexOf(b.group)>=0)&&!(ex2&&b.group==="특수비")}).sort(function(a,b){return (spent[b.item]||0)-(spent[a.item]||0)}).forEach(function(b){
-    var s=spent[b.item]||0,li=el("li","np");
+  var list=D.budgets.filter(function(b){return !(ex&&HIDE.indexOf(b.group)>=0)&&!(ex2&&b.group==="특수비")});
+  var tb=0,ts=0;list.forEach(function(b){if(b.group==="특수비"||b.item==="특수비")return;tb+=b.amount;ts+=spent[b.item]||0});
+  var top=el("li","np btot");top.appendChild(el("div","t","전체 예산"));top.appendChild(el("div","m",won(ts)+" / "+won(tb)));
+  var tbar=el("div","bar"),ti=el("i");ti.style.width=(tb?Math.min(100,ts/tb*100):0)+"%";if(tb&&ts>tb)ti.className="over";else ti.style.background="var(--yel)";tbar.appendChild(ti);top.appendChild(tbar);
+  top.appendChild(el("div","s",tb?(Math.round(ts/tb*100)+"% 사용 · "+(tb-ts>=0?won(tb-ts)+" 남음":won(ts-tb)+" 초과")+(list.some(function(b){return b.group==="특수비"||b.item==="특수비"})?" · 특수비 제외":"")):"예산 없음"));
+  bl.appendChild(top);
+  list.sort(function(a,b){return (spent[b.item]||0)-(spent[a.item]||0)}).forEach(function(b){
+    var s=spent[b.item]||0,li=el("li","np bitem");
     var tt=el("div","t");var tg=el("span","tag",b.item);tg.style.background=colorOf(b.item);tt.appendChild(tg);li.appendChild(tt);li.appendChild(el("div","m",won(s)+" / "+won(b.amount)));
     var bar=el("div","bar"),i=el("i");i.style.width=(b.amount?Math.min(100,s/b.amount*100):0)+"%";if(b.amount&&s>b.amount)i.className="over";else i.style.background=colorOf(b.item);bar.appendChild(i);
-    li.appendChild(bar);bl.appendChild(li)});
+    li.appendChild(bar);li.onclick=function(){openItem(b.item)};bl.appendChild(li)});
 }
 function wonShort(n){if(n>=10000){var v=n/10000;return (v>=10?Math.round(v):Math.round(v*10)/10)+"만";}return Math.round(n/100)/10+"천";}
 function renderCal(mon){
@@ -318,27 +332,35 @@ function renderCal(mon){
   }
   $("caltot").textContent=won(mon.reduce(function(s,e){return s+e.amt},0));
 }
-var DAYSEL=null;
+var DAYSEL=null,POP=null;
 function openDay(ymd){
-  DAYSEL=ymd;
-  var ds=monthEntries().filter(function(e){return e.date===ymd}).sort(function(a,b){return a.row-b.row});
-  var p=ymd.split("-"),w=["일","월","화","수","목","금","토"][new Date(+p[0],+p[1]-1,+p[2]).getDay()];
-  $("dayt").textContent=+p[1]+"월 "+(+p[2])+"일 ("+w+")";
-  var ul=$("dayl");ul.innerHTML="";
+  DAYSEL=ymd;var p=ymd.split("-"),w=["일","월","화","수","목","금","토"][new Date(+p[0],+p[1]-1,+p[2]).getDay()];
+  openPop(+p[1]+"월 "+(+p[2])+"일 ("+w+")",function(e){return e.date===ymd},false);
+}
+function openItem(item){
+  DAYSEL=null;openPop(Number(SELM.slice(5))+"월 · "+item,function(e){return e.item===item},true);
+}
+function openPop(title,filt,showDate){POP={title:title,filt:filt,showDate:showDate};drawPop();$("dayov").hidden=false}
+function refreshPop(){if(POP&&!$("dayov").hidden)drawPop()}
+function drawPop(){
+  var ds=monthEntries().filter(POP.filt).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.row-b.row});
+  $("dayt").textContent=POP.title;
+  var ul=$("dayl");ul.innerHTML="";SWOPEN=null;
   if(!ds.length)ul.appendChild(el("li","dw","기록이 없어요."));
   ds.forEach(function(e){
-    var li=el("li");
+    var li=el("li","swli"),inr=el("div","swin");
     if(MODE==="couple"){var c=el("input","ck");c.type="checkbox";c.checked=e.settled;c.title="정산 완료";
-      c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();if(DAYSEL)openDay(DAYSEL)},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};li.appendChild(c)}
-    var info=el("div","dinfo");var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);info.appendChild(tg);
-    var wt=[e.what,MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");if(wt)info.appendChild(el("span","dw",wt));li.appendChild(info);
-    li.appendChild(el("span","dm",won(e.amt)));
-    var d=el("button","del","삭제");d.type="button";
-    d.onclick=function(){if(!d.classList.contains("arm")){d.classList.add("arm");d.textContent="한 번 더";setTimeout(function(){d.classList.remove("arm");d.textContent="삭제"},3000);return}
-      d.disabled=true;api({action:"delete",row:e.row,amt:e.amt},function(x){D=x;render();if(DAYSEL)openDay(DAYSEL)},function(er){d.disabled=false;say("삭제하지 못했어요: "+er.message,true)})};li.appendChild(d);
-    ul.appendChild(li)});
+      c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();refreshPop()},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};inr.appendChild(c)}
+    var info=el("div","dinfo");
+    if(POP.showDate)info.appendChild(el("span","ddate",e.date.slice(5).replace("-","/")));
+    else{var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);info.appendChild(tg)}
+    var wt=[e.what,MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");if(wt)info.appendChild(el("span","dw",wt));inr.appendChild(info);
+    inr.appendChild(el("span","dm",won(e.amt)));
+    var d=el("button","swdel","삭제");d.type="button";
+    d.onclick=function(){askConfirm([e.date.slice(5).replace("-","/"),e.item,e.what,won(e.amt)].filter(Boolean).join(" · "),function(){
+      d.disabled=true;api({action:"delete",row:e.row,amt:e.amt},function(x){D=x;render();refreshPop();say("삭제했어요.")},function(er){d.disabled=false;say("삭제하지 못했어요: "+er.message,true)})},function(){swClose(inr)})};
+    li.appendChild(d);li.appendChild(inr);swipeable(inr);ul.appendChild(li)});
   $("daysum").textContent=won(ds.reduce(function(s,e){return s+e.amt},0));
-  $("dayov").hidden=false;
 }
 /* 표로 입력 */
 var COLS=MODE==="couple"?[["date","날짜",128],["item","항목",132],["what","내용",120],["amt","금액",100],["payer","결제자",76],["settled","정산",50],["memo","메모",110],["x","",38]]
