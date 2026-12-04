@@ -624,6 +624,7 @@ function initFB(){ if(fbMsg)return Promise.resolve(fbMsg);
     .then(function(){firebase.initializeApp(FBCFG);fbMsg=firebase.messaging();
       try{fbMsg.onMessage(function(p){var t=(p.notification&&p.notification.body)||"새 기록";say(t)})}catch(e){}
       return fbMsg})}
+if(MODE==="couple"&&"serviceWorker" in navigator){try{navigator.serviceWorker.getRegistration("./fcm/").then(function(r){if(r)r.update()}).catch(function(){})}catch(_){}}
 function pushUI(){
   var box=$("pushsec"); if(!box) return; box.innerHTML="";
   box.appendChild(el("h4",null,"푸시 알림"));
