@@ -215,6 +215,15 @@ li .t{display:flex;align-items:center;gap:7px}
 #bars li.zero .bim b{color:var(--mute)}
 #bars .bis,#bars .bts{font-size:12.5px;color:var(--mute);font-weight:700}
 #bars .over{color:var(--pink)}
+#bars li.bgrp{display:flex;justify-content:space-between;align-items:baseline;background:none;padding:14px 4px 0;font-size:14px;font-weight:800}
+#bars li.btot+li.bgrp{padding-top:4px}
+#bars .bgn{color:var(--ink)}
+#bars .bgm{font-size:12.5px;color:var(--mute);font-weight:700}#bars .bgm b{font-size:13.5px;color:var(--ink)}#bars .bgm.over b{color:var(--pink)}
+#recent .t{display:flex;align-items:center;min-width:0}
+#recent .t .tag{width:104px;text-align:center;padding:3px 6px;box-sizing:border-box;font-size:12.5px}
+#recent .tx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;line-height:1.35}
+#recent .wt{word-break:break-all}
+#recent .mm{font-size:12.5px;color:var(--mute);font-weight:600;word-break:break-all}
 #bars li.bitem{cursor:pointer}#bars li.bitem:active{transform:scale(.99)}
 </style></head><body><div id="gate"><h1>유진 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <div class="hdr"><h1>유진 가계부</h1><button type="button" id="gear" class="gear" aria-label="설정">⚙</button></div>
@@ -272,8 +281,9 @@ function api(body,ok,fail,n){n=n||0;var done=false,ok0=ok,f0=fail,tm=setTimeout(
   .then(function(r){return r.json()}).then(function(j){if(j.ok)ok(j.data);else{if(/비밀번호/.test(j.error)){ls(KEYN,"");askKey()}fail({message:j.error})}})
   .catch(function(){fail({message:"인터넷 연결을 확인해 주세요"})})}
 var HIDE=MODE==="couple"?["주거"]:["고정비","공동생활비"];
+function hid(g){return MODE==="couple"?HIDE.indexOf(g)>=0:g!=="개인"}
 var EXB=["특수비"];
-$("exl").textContent=MODE==="couple"?"주거비 빼고 보기":"고정비·공동생활비 빼고 보기";
+$("exl").textContent=MODE==="couple"?"주거비 빼고 보기":"개인 항목만 보기";
 $("excl").checked=ls("excl-"+MODE)==="1";
 $("excl").addEventListener("change",function(){ls("excl-"+MODE,$("excl").checked?"1":"0");render(true)});
 if(MODE==="couple"){$("excl2").checked=ls("excl2-"+MODE)==="1";$("excl2").addEventListener("change",function(){ls("excl2-"+MODE,$("excl2").checked?"1":"0");render(true)})}
@@ -300,7 +310,7 @@ function fillItems(){
 function itemOptions(sel){var groups={};D.budgets.forEach(function(b){(groups[b.group]=groups[b.group]||[]).push(b.item)});
   Object.keys(groups).forEach(function(g){var og=document.createElement("optgroup");og.label=g;groups[g].forEach(function(v){var o=el("option",null,v);o.value=v;og.appendChild(o)});sel.appendChild(og)})}
 function monthEntries(){var ex=$("excl").checked,ex2=$("excl2")&&$("excl2").checked;
-  return D.entries.filter(function(e){var g=groupOf(e.item);return e.date.indexOf(SELM)===0&&!(ex&&HIDE.indexOf(g)>=0)&&!(ex2&&g==="특수비")})}
+  return D.entries.filter(function(e){var g=groupOf(e.item);return e.date.indexOf(SELM)===0&&!(ex&&hid(g))&&!(ex2&&g==="특수비")})}
 /* 탭 */
 function setPane(p){PANE=p;ls("pane-"+MODE,p);
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.setAttribute("aria-selected",t.dataset.p===p)});
@@ -309,7 +319,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.onc
 function render(force){
   var ex=$("excl").checked,ym=SELM,mon=monthEntries();
   var tot=mon.reduce(function(s,e){return s+e.amt},0);
-  $("mlab").textContent=Number(ym.slice(5))+"월 지출"+(ex?" ("+$("exl").textContent.replace(" 빼고 보기","")+" 제외)":"");
+  $("mlab").textContent=Number(ym.slice(5))+"월 지출"+(ex?(MODE==="couple"?" ("+$("exl").textContent.replace(" 빼고 보기","")+" 제외)":" (개인 항목만)"):"");
   $("mtot").textContent=won(tot);
   var bud=0,sp=0;
   if(MODE==="couple"){D.budgets.forEach(function(b){if(!(ex&&HIDE.indexOf(b.group)>=0)&&EXB.indexOf(b.group)<0)bud+=b.amount});sp=mon.reduce(function(s,e){return EXB.indexOf(groupOf(e.item))<0?s+e.amt:s},0)}
@@ -335,8 +345,8 @@ function renderList(mon){
     var li=el("li","swli"),inr=el("div","swin"+(MODE!=="couple"?" np":""));
     if(MODE==="couple"){var c=el("input","ck");c.type="checkbox";c.checked=e.settled;c.title="정산 완료";
       c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();say(c.checked?"정산 완료로 표시했어요.":"정산 표시를 풀었어요.")},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};inr.appendChild(c)}
-    var tt=el("div","t");var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);tt.appendChild(tg);if(e.what)tt.appendChild(el("span",null,e.what));inr.appendChild(tt);inr.appendChild(el("div","m",won(e.amt)));
-    var sub=[MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");if(sub)inr.appendChild(el("div","s",sub));
+    var tt=el("div","t");var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);tt.appendChild(tg);var tx=el("span","tx");if(e.what)tx.appendChild(el("span","wt",e.what));if(e.memo)tx.appendChild(el("span","mm",e.memo));tt.appendChild(tx);inr.appendChild(tt);inr.appendChild(el("div","m",won(e.amt)));
+    if(MODE==="couple"&&e.payer)inr.appendChild(el("div","s",e.payer));
     var d=el("button","swdel","삭제");d.type="button";
     d.onclick=function(){askConfirm([e.date.slice(5).replace("-","/"),e.item,e.what,won(e.amt)].filter(Boolean).join(" · "),function(){
       d.disabled=true;api({action:"delete",row:e.row,amt:e.amt},function(x){D=x;render();say("삭제했어요.")},function(er){d.disabled=false;say("삭제하지 못했어요: "+er.message,true)})},function(){swClose(inr)})};
@@ -367,7 +377,7 @@ function askConfirm(msg,yes,no){$("cfm").textContent=msg;$("cfov").hidden=false;
 function renderBars(mon){
   var ex=$("excl").checked,ex2=$("excl2")&&$("excl2").checked,bl=$("bars");bl.innerHTML="";
   var spent={};mon.forEach(function(e){spent[e.item]=(spent[e.item]||0)+e.amt});
-  var list=D.budgets.filter(function(b){return !(ex&&HIDE.indexOf(b.group)>=0)&&!(ex2&&b.group==="특수비")});
+  var list=D.budgets.filter(function(b){return !(ex&&hid(b.group))&&!(ex2&&b.group==="특수비")});
   function sp(b){return b.group==="특수비"||b.item==="특수비"}
   function mkbar(p,over,color){var bar=el("div","bar"),i=el("i");i.style.width=Math.min(100,p)+"%";if(over)i.className="over";else i.style.background=color;bar.appendChild(i);return bar}
   var tb=0,ts=0;list.forEach(function(b){if(sp(b))return;tb+=b.amount;ts+=spent[b.item]||0});
@@ -377,14 +387,18 @@ function renderBars(mon){
   top.appendChild(mkbar(tp,tb&&ts>tb,"var(--yel)"));
   var bts=el("div","bts"+(tb&&ts>tb?" over":""),tb?(ts<=tb?won(tb-ts)+" 남음":won(ts-tb)+" 초과"):"예산 없음");
   if(list.some(sp))bts.textContent+=" · 특수비 제외";top.appendChild(bts);bl.appendChild(top);
-  list.sort(function(a,b){return (spent[b.item]||0)-(spent[a.item]||0)}).forEach(function(b){
+  var gord=[],gmap={};list.forEach(function(b){var g=b.group||"기타";if(!gmap[g]){gmap[g]=[];gord.push(g)}gmap[g].push(b)});
+  gord.forEach(function(g){var gs=0,gb=0;gmap[g].forEach(function(b){gs+=spent[b.item]||0;gb+=b.amount});
+    var gh=el("li","bgrp"),gn=el("span","bgn",g),gm=el("span","bgm");gm.appendChild(el("b",null,won(gs)));if(gb)gm.appendChild(document.createTextNode(" / "+won(gb)));
+    if(gb&&gs>gb)gm.className+=" over";gh.appendChild(gn);gh.appendChild(gm);bl.appendChild(gh);
+  gmap[g].sort(function(a,b){return (spent[b.item]||0)-(spent[a.item]||0)}).forEach(function(b){
     var s=spent[b.item]||0,over=b.amount&&s>b.amount,li=el("li","bitem"+(s?"":" zero"));
     var r=el("div","birow"),tg=el("span","tag",b.item);tg.style.background=colorOf(b.item);r.appendChild(tg);
     var bim=el("span","bim");bim.appendChild(el("b",null,won(s)));if(b.amount)bim.appendChild(document.createTextNode(" / "+won(b.amount)));r.appendChild(bim);li.appendChild(r);
     if(b.amount){li.appendChild(mkbar(s/b.amount*100,over,colorOf(b.item)));
       var bs=el("div","bis");bs.appendChild(el("span",null,Math.round(s/b.amount*100)+"%"));bs.appendChild(el("span",over?"over":null,over?won(s-b.amount)+" 초과":won(b.amount-s)+" 남음"));li.appendChild(bs)}
     else{var bs2=el("div","bis");bs2.style.marginTop="6px";bs2.appendChild(el("span",null,"예산 없음 · 쓴 만큼 기록"));li.appendChild(bs2)}
-    li.onclick=function(){openItem(b.item)};bl.appendChild(li)});
+    li.onclick=function(){openItem(b.item)};bl.appendChild(li)})});
 }
 function wonShort(n){if(n>=10000){var v=n/10000;return (v>=10?Math.round(v):Math.round(v*10)/10)+"만";}return Math.round(n/100)/10+"천";}
 function renderCal(mon){
