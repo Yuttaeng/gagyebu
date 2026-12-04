@@ -156,6 +156,34 @@ li .t{display:flex;align-items:center;gap:7px}
 .pbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
 .ptt{flex:1;text-align:center;font-weight:800;font-size:16px}.psp{width:64px}
 .pbody{max-width:560px;margin:0 auto;padding:0 16px 40px}
+
+/* 팝업 v2 */
+.dayov,.setov{background:rgba(8,10,14,.52);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:18px}
+.daybox,.setbox{border-radius:22px;padding:0;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.daybox{max-height:82vh}
+.setbox{padding-bottom:18px;overflow-y:auto}
+.daybox h3,.setbox h3{margin:0;padding:15px 14px 13px 20px;font-size:17px;font-weight:800;border-bottom:1px solid var(--line);gap:10px}
+.daybox h3 span,.setbox h3 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daybox h3 button,.setbox h3 button{flex:none;width:32px;height:32px;border-radius:50%;background:var(--card);color:var(--mute);display:grid;place-items:center;font-size:19px;padding:0;cursor:pointer}
+.setbox h4,.setbox .chips,.setbox #pushsec,.setbox .pushst,.setbox .cfbtns{margin-left:20px;margin-right:20px}
+.setbox #pushsec .chips,.setbox #pushsec .pushst,.setbox #pushsec h4{margin-left:0;margin-right:0}
+.setbox h4{margin-top:16px}
+.daybox .dl{padding:12px 10px 14px 14px;gap:8px;scrollbar-gutter:stable;scrollbar-width:thin}
+.daybox .dl::-webkit-scrollbar{width:6px}.daybox .dl::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.daybox .dl li.swli{border-radius:14px;margin-right:4px}
+.daybox .swin{background:var(--card);border-radius:14px;padding:11px 16px 11px 13px;align-items:center;gap:11px}
+.daybox .dinfo{gap:5px}
+.daybox .dhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.daybox .dl .dw{font-size:13.5px}
+.daybox .dl .dm{font-size:15px;padding-left:12px;white-space:nowrap}
+.daybox .dl>li.dw{padding:28px 0;text-align:center;font-size:14px}
+.daybox .swdel,#recent .swdel{width:76px}
+.daybox .swdel{border-radius:14px}
+.daybox .dtot{margin:0;padding:14px 22px 16px;border-top:1px solid var(--line);background:var(--card);font-size:16px;align-items:center}
+.daybox .dtot span:first-child{font-size:14px;color:var(--mute)}
+#cfov .setbox h3{border-bottom:0;padding-bottom:4px}
+#cfov #cfm{margin-top:6px;font-size:14px}
+.unset{cursor:pointer}.unset:active{opacity:.7}
 </style></head><body><div id="gate"><h1>유진 가계부</h1><p>처음 한 번만 비밀번호를 입력해 주세요.</p><input id="pw" inputmode="text" autocomplete="off" placeholder="비밀번호"><button class="go" id="pwgo" type="button">시작하기</button></div><main>
 <div class="hdr"><h1>유진 가계부</h1><button type="button" id="gear" class="gear" aria-label="설정">⚙</button></div>
 <div class="togrow"><label class="tog" id="exw"><input type="checkbox" id="excl"> <span id="exl"></span></label><label class="tog" id="exw2"><input type="checkbox" id="excl2"> <span>특수비 빼고 보기</span></label></div>
@@ -259,7 +287,7 @@ function render(force){
   $("ctitle").textContent=ymLabel(ym);$("cnext").disabled=ym>=today().slice(0,7);renderCal(mon);
   $("mnext").disabled=ym>=today().slice(0,7);var tm=today().slice(0,7),cn=D.entries.filter(function(e){return e.date.indexOf(tm)===0}).length;$("nv-list").textContent=LOADED?"이번 달 "+cn+"건":"　";
   $("excl_p").checked=$("excl").checked;if($("excl2_p"))$("excl2_p").checked=$("excl2").checked;
-  if(MODE==="couple"){var um=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&!e.settled}),us=um.reduce(function(s,e){return s+e.amt},0);$("unset").innerHTML="";$("unset").appendChild(el("span",null,Number(ym.slice(5))+"월 미정산"));$("unset").appendChild(el("span","n",um.length?um.length+"건 · "+won(us):"없음"));$("unset").hidden=false;}
+  if(MODE==="couple"){var um=D.entries.filter(function(e){return e.date.indexOf(ym)===0&&!e.settled}),us=um.reduce(function(s,e){return s+e.amt},0);$("unset").innerHTML="";$("unset").appendChild(el("span",null,Number(ym.slice(5))+"월 미정산"));$("unset").appendChild(el("span","n",(um.length?um.length+"건 · "+won(us):"없음")+"  ›"));$("unset").hidden=false;}
   if(PANE==="list")renderList(mon);
   else if(PANE==="grid"){var g=$("gwrap");if(!force&&g.contains(document.activeElement))gridDirty=true;else renderGrid(mon)}
   else if(PANE==="bars")renderBars(mon);
@@ -340,12 +368,15 @@ function openDay(ymd){
   openPop(+p[1]+"월 "+(+p[2])+"일 ("+w+")",function(e){return e.date===ymd},false);
 }
 function openItem(item){
-  DAYSEL=null;openPop(Number(SELM.slice(5))+"월 · "+item,function(e){return e.item===item},true);
+  DAYSEL=null;openPop(Number(SELM.slice(5))+"월 · "+item,function(e){return e.item===item},"date");
 }
-function openPop(title,filt,showDate){POP={title:title,filt:filt,showDate:showDate};drawPop();$("dayov").hidden=false}
+function openUnset(){
+  DAYSEL=null;openPop(Number(SELM.slice(5))+"월 미정산",function(e){return !e.settled},"both",function(){return D.entries.filter(function(e){return e.date.indexOf(SELM)===0})});
+}
+function openPop(title,filt,mode,src){POP={title:title,filt:filt,mode:mode===true?"date":(mode||"tag"),src:src};drawPop();$("dayov").hidden=false}
 function refreshPop(){if(POP&&!$("dayov").hidden)drawPop()}
 function drawPop(){
-  var ds=monthEntries().filter(POP.filt).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.row-b.row});
+  var ds=(POP.src?POP.src():monthEntries()).filter(POP.filt).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.row-b.row});
   $("dayt").textContent=POP.title;
   var ul=$("dayl");ul.innerHTML="";SWOPEN=null;
   if(!ds.length)ul.appendChild(el("li","dw","기록이 없어요."));
@@ -353,9 +384,10 @@ function drawPop(){
     var li=el("li","swli"),inr=el("div","swin");
     if(MODE==="couple"){var c=el("input","ck");c.type="checkbox";c.checked=e.settled;c.title="정산 완료";
       c.onchange=function(){c.disabled=true;api({action:"settle",row:e.row,value:c.checked,amt:e.amt},function(d){D=d;render();refreshPop()},function(er){c.checked=!c.checked;c.disabled=false;say("저장하지 못했어요: "+er.message,true)})};inr.appendChild(c)}
-    var info=el("div","dinfo");
-    if(POP.showDate)info.appendChild(el("span","ddate",e.date.slice(5).replace("-","/")));
-    else{var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);info.appendChild(tg)}
+    var info=el("div","dinfo"),hd=el("div","dhead");
+    if(POP.mode!=="tag")hd.appendChild(el("span","ddate",e.date.slice(5).replace("-","/")));
+    if(POP.mode!=="date"){var tg=el("span","tag",e.item);tg.style.background=colorOf(e.item);hd.appendChild(tg)}
+    info.appendChild(hd);
     var wt=[e.what,MODE==="couple"?e.payer:null,e.memo].filter(Boolean).join(" · ");if(wt)info.appendChild(el("span","dw",wt));inr.appendChild(info);
     inr.appendChild(el("span","dm",won(e.amt)));
     var d=el("button","swdel","삭제");d.type="button";
@@ -363,6 +395,7 @@ function drawPop(){
       d.disabled=true;api({action:"delete",row:e.row,amt:e.amt},function(x){D=x;render();refreshPop();say("삭제했어요.")},function(er){d.disabled=false;say("삭제하지 못했어요: "+er.message,true)})},function(){swClose(inr)})};
     li.appendChild(d);li.appendChild(inr);swipeable(inr);ul.appendChild(li)});
   $("daysum").textContent=won(ds.reduce(function(s,e){return s+e.amt},0));
+  $("daysum").previousElementSibling.textContent="합계 · "+ds.length+"건";
 }
 /* 표로 입력 */
 var COLS=MODE==="couple"?[["date","날짜",128],["item","항목",132],["what","내용",120],["amt","금액",100],["payer","결제자",76],["settled","정산",50],["memo","메모",110],["x","",38]]
@@ -448,6 +481,7 @@ try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyThe
 function svClose(){$("sheetv").hidden=true;$("svf").src="about:blank"}
 $("sv").onclick=function(){$("svf").src=SURL+"/htmlview?rm=minimal&t="+Date.now();$("sheetv").hidden=false;try{history.pushState({sv:1},"")}catch(e){}};
 $("svx").onclick=function(){if(history.state&&history.state.sv)history.back();else svClose()};
+if(MODE==="couple")$("unset").onclick=openUnset;
 $("dayx").onclick=function(){$("dayov").hidden=true};$("dayov").onclick=function(e){if(e.target===$("dayov"))$("dayov").hidden=true};
 function openPage(p){setPane(p);$("recs").hidden=false;$("recs").scrollTop=0;try{history.pushState({pg:1},"")}catch(e){}}
 function closePage(){$("recs").hidden=true}
