@@ -415,17 +415,28 @@ function pushUI(){
     b.onclick=function(){enablePush(n,st,row)}; row.appendChild(b)});
   box.appendChild(row);
 }
+function withTO(p,ms,msg){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg))},ms)})])}
+function waitActive(reg){if(reg.active)return Promise.resolve();var w=reg.installing||reg.waiting;if(!w)return Promise.resolve();return new Promise(function(res){w.addEventListener("statechange",function(){if(w.state==="activated")res()})})}
 function enablePush(n,st,row){
-  if(!("Notification" in window)||!("serviceWorker" in navigator)){st.textContent="이 기기는 웹 알림을 지원하지 않아요.";return}
-  st.textContent="알림 권한 요청 중…";
-  Notification.requestPermission().then(function(perm){
-    if(perm!=="granted"){st.textContent="알림이 꺼져 있어요. 브라우저/폰 설정에서 이 사이트 알림을 허용해 주세요.";return}
-    return initFB().then(function(m){
-      return navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./fcm/"}).then(function(reg){
-        return m.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})})})
-      .then(function(token){ if(!token){st.textContent="토큰을 받지 못했어요. 다시 눌러 주세요.";return}
-        api({action:"regtoken",who:n,token:token},function(){ls("pushwho-"+MODE,n);st.textContent=n+"으로 알림 켜짐 · 상대가 기록하면 울려요";Array.prototype.forEach.call(row.children,function(c){c.setAttribute("aria-pressed",c.textContent===n)});say("알림을 켰어요.")},function(er){st.textContent="등록 실패: "+(er&&er.message||er)})})
-  }).catch(function(e){st.textContent="알림 설정 실패: "+(e&&e.message||e)})
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){st.textContent="이 기기/브라우저는 웹 알림을 지원하지 않아요.";return}
+  var cur=Notification.permission;
+  if(cur==="denied"){st.textContent="이 사이트 알림이 차단돼 있어요. 크롬 ⋮ → 설정 → 사이트 설정 → 알림에서 yuttaeng.github.io를 '허용'으로 바꾼 뒤 다시 눌러 주세요.";return}
+  st.textContent="① 알림 권한 요청 중… (창이 안 보이면 화면 아래나 주소창의 종 아이콘을 확인해 주세요)";
+  var pp=cur==="granted"?Promise.resolve("granted"):Notification.requestPermission();
+  withTO(pp,12000,"① 권한 창이 뜨지 않았어요. 설치된 앱 말고 크롬 브라우저에서 yuttaeng.github.io/gagyebu/couple 을 열고 다시 눌러 주세요.")
+  .then(function(perm){
+    if(perm!=="granted")throw new Error("① 알림이 허용되지 않았어요. 크롬 ⋮ → 설정 → 사이트 설정 → 알림에서 허용해 주세요.");
+    st.textContent="② 알림 모듈 불러오는 중…";
+    return withTO(initFB(),15000,"② 알림 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
+  }).then(function(m){
+    st.textContent="③ 이 기기 등록 중…";
+    return withTO(navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./fcm/"}).then(function(reg){
+      return waitActive(reg).then(function(){return m.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg})})}),25000,"③ 기기 등록이 너무 오래 걸려요. 앱을 완전히 껐다 켜고 다시 눌러 주세요.");
+  }).then(function(token){
+    if(!token)throw new Error("③ 토큰을 받지 못했어요. 다시 눌러 주세요.");
+    st.textContent="④ 서버에 등록 중…";
+    api({action:"regtoken",who:n,token:token},function(){ls("pushwho-"+MODE,n);st.textContent=n+"으로 알림 켜짐 · 상대가 기록하면 울려요";Array.prototype.forEach.call(row.children,function(c){c.setAttribute("aria-pressed",c.textContent===n)});say("알림을 켰어요.")},function(er){st.textContent="④ 서버 등록 실패: "+(er&&er.message||er)});
+  }).catch(function(e){st.textContent=(e&&e.message)||String(e)});
 }
 
 applyTheme();setPane(PANE);load();
